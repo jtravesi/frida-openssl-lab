@@ -42,15 +42,20 @@ function EVP_EncryptUpdate() {
 
                         this.out = args[1];
                         this.outl = args[2];
-                        this.in = args[3];
-                        this.inl = args[4];
+
+                        // Read the message now: when out and in are the same buffer,
+                        // the encrypted bytes have replaced it by the time onLeave runs.
+                        this.inl = args[4].toInt32();
+                        this.message = args[3].readByteArray(this.inl);
                     },
 
                     onLeave: function(result) {
-                        console.log(utils.colors.green('Message to encrypt: ' + 
-                            hex2a(hex(this.in.readByteArray(this.inl.toInt32()))) + ' Size: ' + this.inl.toInt32()));
-                        console.log(utils.colors.green('Encrypted message: ' + 
-                            hex(this.out.readByteArray(this.outl.readPointer().toInt32())))); 
+                        console.log(utils.colors.green('Message to encrypt: ' +
+                            textOrHex(this.message) + ' Size: ' + this.inl));
+                        // outl points to an int, not to a pointer. It can be 0: block
+                        // ciphers keep an incomplete block until EVP_EncryptFinal_ex().
+                        console.log(utils.colors.green('Encrypted message: ' +
+                            hex(this.out.readByteArray(this.outl.readS32()))));
                     },
                 });
             }
@@ -67,12 +72,13 @@ function hex(arrayBuffer)
         .join("");
 };
 
-function hex2a(hex) 
+// The bytes as quoted text if they are all printable ASCII, otherwise as
+// hex, so binary data doesn't fill the terminal with garbage.
+function textOrHex(arrayBuffer)
 {
-    var str = '';
-    for (var i = 0; i < hex.length; i += 2)
-        str += String.fromCharCode(parseInt(hex.substr(i, 2), 16));
-    return str;
-}  
+    var bytes = new Uint8Array(arrayBuffer);
+    var printable = bytes.every(b => b >= 0x20 && b < 0x7f);
+    return printable ? '"' + String.fromCharCode(...bytes) + '"' : hex(arrayBuffer);
+}
 
 EVP_EncryptUpdate();
