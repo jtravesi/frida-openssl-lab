@@ -1,4 +1,8 @@
-// Colores en consola
+// Example 3: read buffers passed to a function. Hooks EVP_EncryptUpdate()
+// and prints each message before and after encryption. Run it against
+// build/crypto_calls.
+
+// Console colours
 const utils = {
 	colors: {
 		red: function(string) {

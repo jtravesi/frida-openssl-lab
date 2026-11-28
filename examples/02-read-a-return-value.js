@@ -1,4 +1,8 @@
-// Colores en consola
+// Example 2: read a function's return value. Hooks EVP_MD_get0_name() and
+// prints the name of each hash algorithm the program looks up. Run it
+// against build/crypto_calls.
+
+// Console colours
 const utils = {
 	colors: {
 		red: function(string) {

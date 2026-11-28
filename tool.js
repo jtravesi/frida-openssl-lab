@@ -55,10 +55,7 @@ function hooks() {
                     onEnter: function(args) {
                         console.log(name + "() [" + moduleName + "]");
 
-                        // int EVP_Digest(const void *data, size_t count, unsigned char *md,
-                        // unsigned int *size, const EVP_MD *type, ENGINE *impl)
-
-                        // Se puede sacar tipo de hash?
+                        // int EC_KEY_generate_key(EC_KEY *eckey)
 
                         this.key = args[0];
                     },
@@ -342,8 +339,6 @@ function hooks() {
 
                         // int EVP_Digest(const void *data, size_t count, unsigned char *md,
                         // unsigned int *size, const EVP_MD *type, ENGINE *impl)
-
-                        // Se puede sacar tipo de hash?
 
                         this.args = [];
                         this.args.push(args[0]);

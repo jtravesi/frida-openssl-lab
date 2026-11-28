@@ -1,10 +1,13 @@
-// Nombre de la funcion a hookear
-var functionName = 'sumar';
+// Example 1: hook a function of the program itself and print its
+// arguments and return value. Run it against build/add.
 
-// Obtenemos su direccion de memoria
-var address = DebugSymbol.fromName("sumar").address;
+// Name of the function to hook
+var functionName = 'add';
+
+// Find its address from the program's debug symbols
+var address = DebugSymbol.fromName(functionName).address;
 console.log(address)
-// Carga el modulo donde se encuentra la dirección de memoria
+// Name of the module the address belongs to
 var moduleName = DebugSymbol.fromAddress(address).moduleName;
 
 if (address != null) {
@@ -12,20 +15,20 @@ if (address != null) {
     console.log('[!] Hooking: ' + functionName /*+ ' @ 0x' + address.toString(16)*/);
     try {
         Interceptor.attach(address, {
-            // Qué hacer a la entrada de la función
+            // What to do when the function is called
             onEnter: function(args) {
-                // sumar(a, b)
+                // int add(int a, int b)
 
-                // Obtenemos los argumentos de la función y los mostramos
+                // Read the arguments and print them
                 var a = args[0];
                 var b = args[1];
                 console.log(functionName + "() [" + moduleName + "]");
                 console.log('a: ' + a.toInt32());
                 console.log('b: ' + b.toInt32());
             },
-            // Qué hacer a la salida de la función
+            // What to do when the function returns
             onLeave: function(result) {
-                console.log("Suma: " + result.toInt32());
+                console.log("Sum: " + result.toInt32());
             },
         });
     }
@@ -35,5 +38,5 @@ if (address != null) {
 }
 else
 {
-    console.log("No se pudo obtener la direccion de memoria")
+    console.log("Could not find the address of " + functionName + "()")
 }
