@@ -68,7 +68,7 @@ function hooks() {
                                                + result);
                         
                         console.log(utils.colors.green('Key: EC_KEY @ ' + this.key));
-                        console.log(utils.colors.green('Success: ' + (result === 1) ? 'True' : 'False'));
+                        console.log(utils.colors.green('Success: ' + (result.toInt32() === 1)));
                         if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
@@ -122,15 +122,21 @@ function hooks() {
                                                + 'iv=' + this.args[4] + ', ' 
                                                + 'enc=' + this.args[5] + ') = ' 
                                                + result);
-                        if(this.args[5] == 1)
+                        // enc is 1 to encrypt, 0 to decrypt and -1 to keep the
+                        // direction the context already has.
+                        const enc = this.args[5].toInt32();
+                        if (enc === 1)
                         {
-                            console.log(utils.colors.green("Encrypting..."))
+                            console.log(utils.colors.green("Encrypting..."));
+                        }
+                        else if (enc === 0)
+                        {
+                            console.log(utils.colors.green("Decrypting..."));
                         }
                         else
                         {
-                            console.log(utils.colors.green("Decrypting..."))
+                            console.log(utils.colors.green("Direction unchanged"));
                         }
-                        console.log(utils.colors.green)
                         console.log(utils.colors.green("Key: " + hexAt(this.args[3], libcrypto.cipherKeyLength(this.args[0]))));
                         console.log(utils.colors.green("IV: " + hexAt(this.args[4], libcrypto.cipherIvLength(this.args[0]))));
 
@@ -242,7 +248,7 @@ function hooks() {
                                                + result);
                         
                         console.log(utils.colors.green('Encrypted message: ' + this.input + ' Len: ' + this.args[4].toInt32()));
-                        console.log(utils.colors.green('Decrypted message: ' + hex(this.args[1].readByteArray(this.args[2].readPointer().toInt32())) + 'Len: ' + this.args[2].toInt32())); 
+                        console.log(utils.colors.green('Decrypted message: ' + hexAt(this.args[1], this.args[2].readS32()) + ' Len: ' + this.args[2].readS32()));
 
                         if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -300,7 +306,7 @@ function hooks() {
                                                + result);
                         
                         console.log(utils.colors.green('Message to encrypt: ' + this.input + ' Len: ' + this.args[4].toInt32()));
-                        console.log(utils.colors.green('Encrypted message: ' + hex(this.args[1].readByteArray(this.args[2].readPointer().toInt32())))); 
+                        console.log(utils.colors.green('Encrypted message: ' + hexAt(this.args[1], this.args[2].readS32()) + ' Len: ' + this.args[2].readS32()));
 
                         if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -676,7 +682,7 @@ function hooks() {
                         
                         console.log(utils.colors.green('Password: ' + this.args[0].readUtf8String(this.args[1].toInt32() < 0 ? -1 : this.args[1].toInt32())) + ' Len: ' + this.args[1].toInt32());
                         console.log(utils.colors.green('Salt: ' + hexAt(this.args[2], this.args[3].toInt32())) + ' Len: ' + this.args[3].toInt32());
-                        console.log(utils.colors.green('Iteration count: ' + this.args[4]));
+                        console.log(utils.colors.green('Iteration count: ' + this.args[4].toInt32()));
                         console.log(utils.colors.green('Generated key: ' + hexAt(this.args[7], this.args[6].toInt32())) + ' Len: ' + this.args[6].toInt32());
 
                         if (DEBUG_BACKTRACE) {
