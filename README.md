@@ -13,6 +13,7 @@ It started as the practical part of my master's thesis on cryptography and dynam
 |---|---|
 | [01: Crypto tracer](pocs/01-crypto-tracer/) | An inventory of the cryptography a running process uses, checked against NIST and OWASP guidance: weak algorithms, short keys, too few PBKDF2 iterations, reused IVs |
 | [02: TLS key logging](pocs/02-tls-keylog/) | Enable OpenSSL's key log from outside a process, so Wireshark can decrypt its TLS traffic, even though it never set `SSLKEYLOGFILE` |
+| [03: Tampering with plaintext](pocs/03-tamper-plaintext/) | Rewrite a message just before it is encrypted, so the authentication tag still verifies: encryption protects the channel, not a compromised endpoint |
 
 ## What's here
 
@@ -69,9 +70,8 @@ To run the tests:
 
 ## What's next
 
-Two more proofs of concept are on the way:
+One more proof of concept is on the way:
 
-3. **Tampering with plaintext:** change data just before it is encrypted, to show what encryption doesn't protect against.
 4. **Weak randomness:** make the random number generator predictable and watch the keys it produces become predictable too.
 
 ## Responsible use

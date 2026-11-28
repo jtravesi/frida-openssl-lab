@@ -2,7 +2,7 @@
 CC ?= cc
 CFLAGS ?= -O2 -g -Wall -Wextra
 
-TARGETS := build/add build/crypto_calls build/legacy_app build/tls_pair
+TARGETS := build/add build/crypto_calls build/legacy_app build/tls_pair build/messenger
 
 all: $(TARGETS)
 
@@ -19,6 +19,9 @@ build/legacy_app: targets/legacy_app.c | build
 
 build/tls_pair: targets/tls_pair.c | build
 	$(CC) $(CFLAGS) -pthread -o $@ $< -lssl -lcrypto
+
+build/messenger: targets/messenger.c | build
+	$(CC) $(CFLAGS) -o $@ $< -lcrypto
 
 build:
 	mkdir -p build
