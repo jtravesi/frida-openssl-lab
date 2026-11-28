@@ -17,7 +17,7 @@ const utils = {
 
 function EVP_EncryptUpdate() {
     var name = 'EVP_EncryptUpdate';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {

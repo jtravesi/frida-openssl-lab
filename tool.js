@@ -29,7 +29,7 @@ function hooks() {
     // EC_KEY_generate_key
     (function() {
         var name = 'EC_KEY_generate_key';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -57,7 +57,7 @@ function hooks() {
                         console.log(name + '(' + 'key=' + this.args[0] + ') = '  
                                                + result);
                         
-                        console.log(utils.colors.green('Key: ' + Memory.readUtf8String(this.key)));
+                        console.log(utils.colors.green('Key: ' + this.key.readUtf8String()));
                         console.log(utils.colors.green('Success: ' + (result === 1) ? 'True' : 'False'));
                         if (global.debug_btrace == true) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -77,7 +77,7 @@ function hooks() {
     // EVP_ChiperInit_ex
     (function() {
 		var name = 'EVP_ChiperInit_ex';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if (address == null)
         {
@@ -121,8 +121,8 @@ function hooks() {
                             console.log(utils.colors.green("Decrypting..."))
                         }
                         console.log(utils.colors.green)
-                        console.log(utils.colors.green("Key: " + Memory.readUtf8String(args[3])))
-                        console.log(utils.colors.green("IV: " + Memory.readUtf8String(args[4])))
+                        console.log(utils.colors.green("Key: " + args[3].readUtf8String()))
+                        console.log(utils.colors.green("IV: " + args[4].readUtf8String()))
 
                         if (global.debug_btrace == true) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -140,7 +140,7 @@ function hooks() {
     // EVP_EncryptInit_ex
     (function() {
         var name = 'EVP_EncryptInit_ex';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if (address == null)
         {
@@ -173,8 +173,8 @@ function hooks() {
                                                + 'iv=' + this.args[4] + ') = ' 
                                                + result);
                        
-                        console.log(utils.colors.green("Key: " + Memory.readUtf8String(args[3])));
-                        console.log(utils.colors.green("IV: " + Memory.readUtf8String(args[4])));
+                        console.log(utils.colors.green("Key: " + args[3].readUtf8String()));
+                        console.log(utils.colors.green("IV: " + args[4].readUtf8String()));
 
                         if (global.debug_btrace == true) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -192,7 +192,7 @@ function hooks() {
     // EVP_DecryptUpdate
     (function() {
         var name = 'EVP_DecryptUpdate';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -248,7 +248,7 @@ function hooks() {
     // EVP_EncryptUpdate
     (function() {
         var name = 'EVP_EncryptUpdate';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -304,7 +304,7 @@ function hooks() {
     // EVP_Digest
     (function() {
         var name = 'EVP_Digest';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -345,8 +345,8 @@ function hooks() {
                                                + 'impl=' + this.args[5] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Data to hash: ' + Memory.readUtf8String(this.args[0])) + ' Len: ' + this.args[1].toInt32());
-                        console.log(utils.colors.green('Hash Value: ' + Memory.readUtf8String(this.args[2])) + ' Len: ' + Memory.readPointer().toInt32());
+                        console.log(utils.colors.green('Data to hash: ' + this.args[0].readUtf8String()) + ' Len: ' + this.args[1].toInt32());
+                        console.log(utils.colors.green('Hash Value: ' + this.args[2].readUtf8String()) + ' Len: ' + Memory.readPointer().toInt32());
 
                         if (global.debug_btrace == true) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -364,7 +364,7 @@ function hooks() {
     // EVP_MD_get0_name
     (function() {
         var name = 'EVP_MD_get0_name';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -390,7 +390,7 @@ function hooks() {
                                                + 'md=' + this.md + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Hash Type: ' + Memory.readUtf8String(result)));
+                        console.log(utils.colors.green('Hash Type: ' + result.readUtf8String()));
 
                         if (global.debug_btrace == true) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -408,7 +408,7 @@ function hooks() {
     // EVP_PKEY_derive
     (function() {
         var name = 'EVP_PKEY_derive';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -437,7 +437,7 @@ function hooks() {
                                                + 'md=' + this.md + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Hash Type: ' + Memory.readUtf8String(result)));
+                        console.log(utils.colors.green('Hash Type: ' + result.readUtf8String()));
 
                         if (global.debug_btrace == true) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -455,7 +455,7 @@ function hooks() {
     // EVP_PKEY_get_octet_string_param
     (function() {
         var name = 'EVP_PKEY_get_octet_string_param';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -491,7 +491,7 @@ function hooks() {
                                                + result);
                         
                         if(result) {
-                            console.log(utils.colors.green('Success, pkey octet: ' + Memory.readUtf8String(this.args[2])));
+                            console.log(utils.colors.green('Success, pkey octet: ' + this.args[2].readUtf8String()));
                         }
                         else
                         {
@@ -514,7 +514,7 @@ function hooks() {
     // EVP_PKEY_keygen
     (function() {
         var name = 'EVP_PKEY_keygen';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -542,7 +542,7 @@ function hooks() {
                                                + result);
                         
                         if(result) {
-                            console.log(utils.colors.green('Success, generated key: ' + Memory.readUtf8String(this.args[1])));
+                            console.log(utils.colors.green('Success, generated key: ' + this.args[1].readUtf8String()));
                         }
                         else
                         {
@@ -565,7 +565,7 @@ function hooks() {
     // EVP_PKEY_Q_keygen 
     (function() {
         var name = 'EVP_PKEY_Q_keygen';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -596,7 +596,7 @@ function hooks() {
                                                + 'type=' + this.args[2] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Quick generated key: ' + Memory.readUtf8String(result)));
+                        console.log(utils.colors.green('Quick generated key: ' + result.readUtf8String()));
 
                         if (global.debug_btrace == true) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -614,7 +614,7 @@ function hooks() {
     // PKCS5_PBKDF2_HMAC
     (function() {
         var name = 'PKCS5_PBKDF2_HMAC';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -657,10 +657,10 @@ function hooks() {
                                                + 'out=' + this.args[7] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Password: ' + Memory.readUtf8String(this.args[0])) + ' Len: ' + this.args[1]);
-                        console.log(utils.colors.green('Salt: ' + Memory.readUtf8String(this.args[2])) + ' Len: ' + this.args[3]);
+                        console.log(utils.colors.green('Password: ' + this.args[0].readUtf8String()) + ' Len: ' + this.args[1]);
+                        console.log(utils.colors.green('Salt: ' + this.args[2].readUtf8String()) + ' Len: ' + this.args[3]);
                         console.log(utils.colors.green('Iteration count: ' + this.args[4]));
-                        console.log(utils.colors.green('Generated key: ' + Memory.readUtf8String(this.args[7])) + ' Len: ' + this.args[6]);
+                        console.log(utils.colors.green('Generated key: ' + this.args[7].readUtf8String()) + ' Len: ' + this.args[6]);
 
                         if (global.debug_btrace == true) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -678,7 +678,7 @@ function hooks() {
     // RAND_bytes
     (function() {
         var name = 'RAND_bytes';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -706,7 +706,7 @@ function hooks() {
                                                + 'num=' + this.args[1] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Random bytes: ' + Memory.readUtf8String(this.args[0])) + ' Len: ' + this.args[1]);
+                        console.log(utils.colors.green('Random bytes: ' + this.args[0].readUtf8String()) + ' Len: ' + this.args[1]);
 
                         if (global.debug_btrace == true) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -724,7 +724,7 @@ function hooks() {
     // RAND_bytes_ex
     (function() {
         var name = 'RAND_bytes_ex';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -757,7 +757,7 @@ function hooks() {
                                                + 'strength=' + this.args[3] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Random bytes: ' + Memory.readUtf8String(this.args[1])) + ' Len: ' + this.args[2]);
+                        console.log(utils.colors.green('Random bytes: ' + this.args[1].readUtf8String()) + ' Len: ' + this.args[2]);
                         console.log(utils.colors.green('Security strength: ' + this.args[3]));
 
                         if (global.debug_btrace == true) {
@@ -776,7 +776,7 @@ function hooks() {
     // RAND_priv_bytes
     (function() {
         var name = 'RAND_priv_bytes';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -804,7 +804,7 @@ function hooks() {
                                                + 'num=' + this.args[1] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Random bytes: ' + Memory.readUtf8String(this.args[0])) + ' Len: ' + this.args[1]);
+                        console.log(utils.colors.green('Random bytes: ' + this.args[0].readUtf8String()) + ' Len: ' + this.args[1]);
 
                         if (global.debug_btrace == true) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
