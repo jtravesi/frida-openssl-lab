@@ -228,7 +228,9 @@ function hooks() {
                         this.args.push(args[3]);
                         this.args.push(args[4]);
 
-                        
+                        // Read the input now: when out and in are the same buffer, it
+                        // has been overwritten by the time onLeave runs.
+                        this.input = hexAt(args[3], args[4].toInt32());
                     },
 
                     onLeave: function(result) {
@@ -239,7 +241,7 @@ function hooks() {
                                                + 'inl=' + this.args[4] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Encrypted message: ' + hex(this.args[3].readByteArray(this.args[4].toInt32())) + ' Len: ' + this.args[4].toInt32()));
+                        console.log(utils.colors.green('Encrypted message: ' + this.input + ' Len: ' + this.args[4].toInt32()));
                         console.log(utils.colors.green('Decrypted message: ' + hex(this.args[1].readByteArray(this.args[2].readPointer().toInt32())) + 'Len: ' + this.args[2].toInt32())); 
 
                         if (DEBUG_BACKTRACE) {
@@ -284,7 +286,9 @@ function hooks() {
                         this.args.push(args[3]);
                         this.args.push(args[4]);
 
-                        
+                        // Read the input now: when out and in are the same buffer, it
+                        // has been overwritten by the time onLeave runs.
+                        this.input = hexAt(args[3], args[4].toInt32());
                     },
 
                     onLeave: function(result) {
@@ -295,7 +299,7 @@ function hooks() {
                                                + 'inl=' + this.args[4] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Message to encrypt: ' + hex(this.args[3].readByteArray(this.args[4].toInt32())) + ' Len: ' + this.args[4].toInt32()));
+                        console.log(utils.colors.green('Message to encrypt: ' + this.input + ' Len: ' + this.args[4].toInt32()));
                         console.log(utils.colors.green('Encrypted message: ' + hex(this.args[1].readByteArray(this.args[2].readPointer().toInt32())))); 
 
                         if (DEBUG_BACKTRACE) {
