@@ -14,6 +14,7 @@ It started as the practical part of my master's thesis on cryptography and dynam
 | [01: Crypto tracer](pocs/01-crypto-tracer/) | An inventory of the cryptography a running process uses, checked against NIST and OWASP guidance: weak algorithms, short keys, too few PBKDF2 iterations, reused IVs |
 | [02: TLS key logging](pocs/02-tls-keylog/) | Enable OpenSSL's key log from outside a process, so Wireshark can decrypt its TLS traffic, even though it never set `SSLKEYLOGFILE` |
 | [03: Tampering with plaintext](pocs/03-tamper-plaintext/) | Rewrite a message just before it is encrypted, so the authentication tag still verifies: encryption protects the channel, not a compromised endpoint |
+| [04: Weak randomness](pocs/04-weak-randomness/) | Force a process's random generator to a predictable stream, so its keys repeat and can be computed from the seed alone |
 
 ## What's here
 
@@ -67,12 +68,6 @@ To run the tests:
 ```bash
 .venv/bin/python -m pytest
 ```
-
-## What's next
-
-One more proof of concept is on the way:
-
-4. **Weak randomness:** make the random number generator predictable and watch the keys it produces become predictable too.
 
 ## Responsible use
 
