@@ -1,3 +1,13 @@
+// Set to true to print a backtrace after each hooked call.
+const DEBUG_BACKTRACE = false;
+
+// libcrypto functions the hooks call to make sense of their arguments
+const libcrypto = {
+    cipherKeyLength: new NativeFunction(Module.getGlobalExportByName('EVP_CIPHER_CTX_get_key_length'), 'int', ['pointer']),
+    cipherIvLength: new NativeFunction(Module.getGlobalExportByName('EVP_CIPHER_CTX_get_iv_length'), 'int', ['pointer']),
+    pkeyTypeName: new NativeFunction(Module.getGlobalExportByName('EVP_PKEY_get0_type_name'), 'pointer', ['pointer']),
+};
+
 // Console log colors
 const utils = {
 	colors: {
@@ -29,7 +39,7 @@ function hooks() {
     // EC_KEY_generate_key
     (function() {
         var name = 'EC_KEY_generate_key';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -45,21 +55,18 @@ function hooks() {
                     onEnter: function(args) {
                         console.log(name + "() [" + moduleName + "]");
 
-                        // int EVP_Digest(const void *data, size_t count, unsigned char *md,
-                        // unsigned int *size, const EVP_MD *type, ENGINE *impl)
-
-                        // Se puede sacar tipo de hash?
+                        // int EC_KEY_generate_key(EC_KEY *eckey)
 
                         this.key = args[0];
                     },
 
                     onLeave: function(result) {
-                        console.log(name + '(' + 'key=' + this.args[0] + ') = '  
+                        console.log(name + '(' + 'key=' + this.key + ') = '  
                                                + result);
                         
-                        console.log(utils.colors.green('Key: ' + Memory.readUtf8String(this.key)));
-                        console.log(utils.colors.green('Success: ' + (result === 1) ? 'True' : 'False'));
-                        if (global.debug_btrace == true) {
+                        console.log(utils.colors.green('Key: EC_KEY @ ' + this.key));
+                        console.log(utils.colors.green('Success: ' + (result.toInt32() === 1)));
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                         
@@ -74,10 +81,10 @@ function hooks() {
     )();
 
 
-    // EVP_ChiperInit_ex
+    // EVP_CipherInit_ex
     (function() {
-		var name = 'EVP_ChiperInit_ex';
-        var address = Module.findExportByName(null, name);
+        var name = 'EVP_CipherInit_ex';
+        var address = Module.findGlobalExportByName(name);
 
         if (address == null)
         {
@@ -112,19 +119,25 @@ function hooks() {
                                                + 'iv=' + this.args[4] + ', ' 
                                                + 'enc=' + this.args[5] + ') = ' 
                                                + result);
-                        if(this.args[5] == 1)
+                        // enc is 1 to encrypt, 0 to decrypt and -1 to keep the
+                        // direction the context already has.
+                        const enc = this.args[5].toInt32();
+                        if (enc === 1)
                         {
-                            console.log(utils.colors.green("Encrypting..."))
+                            console.log(utils.colors.green("Encrypting..."));
+                        }
+                        else if (enc === 0)
+                        {
+                            console.log(utils.colors.green("Decrypting..."));
                         }
                         else
                         {
-                            console.log(utils.colors.green("Decrypting..."))
+                            console.log(utils.colors.green("Direction unchanged"));
                         }
-                        console.log(utils.colors.green)
-                        console.log(utils.colors.green("Key: " + Memory.readUtf8String(args[3])))
-                        console.log(utils.colors.green("IV: " + Memory.readUtf8String(args[4])))
+                        console.log(utils.colors.green("Key: " + hexAt(this.args[3], libcrypto.cipherKeyLength(this.args[0]))));
+                        console.log(utils.colors.green("IV: " + hexAt(this.args[4], libcrypto.cipherIvLength(this.args[0]))));
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     }
@@ -140,7 +153,7 @@ function hooks() {
     // EVP_EncryptInit_ex
     (function() {
         var name = 'EVP_EncryptInit_ex';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if (address == null)
         {
@@ -173,10 +186,10 @@ function hooks() {
                                                + 'iv=' + this.args[4] + ') = ' 
                                                + result);
                        
-                        console.log(utils.colors.green("Key: " + Memory.readUtf8String(args[3])));
-                        console.log(utils.colors.green("IV: " + Memory.readUtf8String(args[4])));
+                        console.log(utils.colors.green("Key: " + hexAt(this.args[3], libcrypto.cipherKeyLength(this.args[0]))));
+                        console.log(utils.colors.green("IV: " + hexAt(this.args[4], libcrypto.cipherIvLength(this.args[0]))));
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     }
@@ -192,7 +205,7 @@ function hooks() {
     // EVP_DecryptUpdate
     (function() {
         var name = 'EVP_DecryptUpdate';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -218,7 +231,9 @@ function hooks() {
                         this.args.push(args[3]);
                         this.args.push(args[4]);
 
-                        
+                        // Read the input now: when out and in are the same buffer, it
+                        // has been overwritten by the time onLeave runs.
+                        this.input = hexAt(args[3], args[4].toInt32());
                     },
 
                     onLeave: function(result) {
@@ -229,10 +244,10 @@ function hooks() {
                                                + 'inl=' + this.args[4] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Encrypted message: ' + hex(this.args[3].readByteArray(this.args[4].toInt32())) + ' Len: ' + this.args[4].toInt32()));
-                        console.log(utils.colors.green('Decrypted message: ' + hex(this.args[1].readByteArray(this.args[2].readPointer().toInt32())) + 'Len: ' + this.args[2].toInt32())); 
+                        console.log(utils.colors.green('Encrypted message: ' + this.input + ' Len: ' + this.args[4].toInt32()));
+                        console.log(utils.colors.green('Decrypted message: ' + hexAt(this.args[1], this.args[2].readS32()) + ' Len: ' + this.args[2].readS32()));
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -248,7 +263,7 @@ function hooks() {
     // EVP_EncryptUpdate
     (function() {
         var name = 'EVP_EncryptUpdate';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -274,7 +289,9 @@ function hooks() {
                         this.args.push(args[3]);
                         this.args.push(args[4]);
 
-                        
+                        // Read the input now: when out and in are the same buffer, it
+                        // has been overwritten by the time onLeave runs.
+                        this.input = hexAt(args[3], args[4].toInt32());
                     },
 
                     onLeave: function(result) {
@@ -285,10 +302,10 @@ function hooks() {
                                                + 'inl=' + this.args[4] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Message to encrypt: ' + hex(this.args[3].readByteArray(this.args[4].toInt32())) + ' Len: ' + this.args[4].toInt32()));
-                        console.log(utils.colors.green('Encrypted message: ' + hex(this.args[1].readByteArray(this.args[2].readPointer().toInt32())))); 
+                        console.log(utils.colors.green('Message to encrypt: ' + this.input + ' Len: ' + this.args[4].toInt32()));
+                        console.log(utils.colors.green('Encrypted message: ' + hexAt(this.args[1], this.args[2].readS32()) + ' Len: ' + this.args[2].readS32()));
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -304,7 +321,7 @@ function hooks() {
     // EVP_Digest
     (function() {
         var name = 'EVP_Digest';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -322,8 +339,6 @@ function hooks() {
 
                         // int EVP_Digest(const void *data, size_t count, unsigned char *md,
                         // unsigned int *size, const EVP_MD *type, ENGINE *impl)
-
-                        // Se puede sacar tipo de hash?
 
                         this.args = [];
                         this.args.push(args[0]);
@@ -345,10 +360,10 @@ function hooks() {
                                                + 'impl=' + this.args[5] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Data to hash: ' + Memory.readUtf8String(this.args[0])) + ' Len: ' + this.args[1].toInt32());
-                        console.log(utils.colors.green('Hash Value: ' + Memory.readUtf8String(this.args[2])) + ' Len: ' + Memory.readPointer().toInt32());
+                        console.log(utils.colors.green('Data to hash: ' + hexAt(this.args[0], this.args[1].toInt32())) + ' Len: ' + this.args[1].toInt32());
+                        console.log(utils.colors.green('Hash Value: ' + hexAt(this.args[2], this.args[3].readU32())) + ' Len: ' + this.args[3].readU32());
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -364,7 +379,7 @@ function hooks() {
     // EVP_MD_get0_name
     (function() {
         var name = 'EVP_MD_get0_name';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -390,9 +405,9 @@ function hooks() {
                                                + 'md=' + this.md + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Hash Type: ' + Memory.readUtf8String(result)));
+                        console.log(utils.colors.green('Hash Type: ' + result.readUtf8String()));
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -408,7 +423,7 @@ function hooks() {
     // EVP_PKEY_derive
     (function() {
         var name = 'EVP_PKEY_derive';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -433,13 +448,16 @@ function hooks() {
                     },
 
                     onLeave: function(result) {
-                        console.log(name + '(' 
-                                               + 'md=' + this.md + ') = ' 
+                        console.log(name + '(' + 'ctx=' + this.args[0] + ', '
+                                               + 'key=' + this.args[1] + ', '
+                                               + 'keylen=' + this.args[2] + ') = '
                                                + result);
-                        
-                        console.log(utils.colors.green('Hash Type: ' + Memory.readUtf8String(result)));
 
-                        if (global.debug_btrace == true) {
+                        // The first call often passes no buffer, only to ask for the length.
+                        const secretLength = this.args[2].readU64().toNumber();
+                        console.log(utils.colors.green('Shared secret: ' + hexAt(this.args[1], secretLength) + ' Len: ' + secretLength));
+
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -455,7 +473,7 @@ function hooks() {
     // EVP_PKEY_get_octet_string_param
     (function() {
         var name = 'EVP_PKEY_get_octet_string_param';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -491,14 +509,14 @@ function hooks() {
                                                + result);
                         
                         if(result) {
-                            console.log(utils.colors.green('Success, pkey octet: ' + Memory.readUtf8String(this.args[2])));
+                            console.log(utils.colors.green('Success, pkey octet: ' + hexAt(this.args[2], this.args[4].readU64().toNumber())));
                         }
                         else
                         {
                             console.log(utils.colors.green('Unable to get pkey octet'));
                         }
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -514,7 +532,7 @@ function hooks() {
     // EVP_PKEY_keygen
     (function() {
         var name = 'EVP_PKEY_keygen';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -542,14 +560,14 @@ function hooks() {
                                                + result);
                         
                         if(result) {
-                            console.log(utils.colors.green('Success, generated key: ' + Memory.readUtf8String(this.args[1])));
+                            console.log(utils.colors.green('Success, generated key: ' + libcrypto.pkeyTypeName(this.args[1].readPointer()).readUtf8String() + ' key @ ' + this.args[1].readPointer()));
                         }
                         else
                         {
                             console.log(utils.colors.green('Unable to generate key.'));
                         }
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -565,7 +583,7 @@ function hooks() {
     // EVP_PKEY_Q_keygen 
     (function() {
         var name = 'EVP_PKEY_Q_keygen';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -596,9 +614,9 @@ function hooks() {
                                                + 'type=' + this.args[2] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Quick generated key: ' + Memory.readUtf8String(result)));
+                        console.log(utils.colors.green('Quick generated key: ' + this.args[2].readUtf8String() + ' key @ ' + result));
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -614,7 +632,7 @@ function hooks() {
     // PKCS5_PBKDF2_HMAC
     (function() {
         var name = 'PKCS5_PBKDF2_HMAC';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -657,12 +675,12 @@ function hooks() {
                                                + 'out=' + this.args[7] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Password: ' + Memory.readUtf8String(this.args[0])) + ' Len: ' + this.args[1]);
-                        console.log(utils.colors.green('Salt: ' + Memory.readUtf8String(this.args[2])) + ' Len: ' + this.args[3]);
-                        console.log(utils.colors.green('Iteration count: ' + this.args[4]));
-                        console.log(utils.colors.green('Generated key: ' + Memory.readUtf8String(this.args[7])) + ' Len: ' + this.args[6]);
+                        console.log(utils.colors.green('Password: ' + this.args[0].readUtf8String(this.args[1].toInt32() < 0 ? -1 : this.args[1].toInt32())) + ' Len: ' + this.args[1].toInt32());
+                        console.log(utils.colors.green('Salt: ' + hexAt(this.args[2], this.args[3].toInt32())) + ' Len: ' + this.args[3].toInt32());
+                        console.log(utils.colors.green('Iteration count: ' + this.args[4].toInt32()));
+                        console.log(utils.colors.green('Generated key: ' + hexAt(this.args[7], this.args[6].toInt32())) + ' Len: ' + this.args[6].toInt32());
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -678,7 +696,7 @@ function hooks() {
     // RAND_bytes
     (function() {
         var name = 'RAND_bytes';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -706,9 +724,9 @@ function hooks() {
                                                + 'num=' + this.args[1] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Random bytes: ' + Memory.readUtf8String(this.args[0])) + ' Len: ' + this.args[1]);
+                        console.log(utils.colors.green('Random bytes: ' + hexAt(this.args[0], this.args[1].toInt32())) + ' Len: ' + this.args[1].toInt32());
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -724,7 +742,7 @@ function hooks() {
     // RAND_bytes_ex
     (function() {
         var name = 'RAND_bytes_ex';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -757,10 +775,10 @@ function hooks() {
                                                + 'strength=' + this.args[3] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Random bytes: ' + Memory.readUtf8String(this.args[1])) + ' Len: ' + this.args[2]);
+                        console.log(utils.colors.green('Random bytes: ' + hexAt(this.args[1], this.args[2].toInt32())) + ' Len: ' + this.args[2].toInt32());
                         console.log(utils.colors.green('Security strength: ' + this.args[3]));
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -776,7 +794,7 @@ function hooks() {
     // RAND_priv_bytes
     (function() {
         var name = 'RAND_priv_bytes';
-        var address = Module.findExportByName(null, name);
+        var address = Module.findGlobalExportByName(name);
 
         if(address == null)
         {
@@ -804,9 +822,9 @@ function hooks() {
                                                + 'num=' + this.args[1] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Random bytes: ' + Memory.readUtf8String(this.args[0])) + ' Len: ' + this.args[1]);
+                        console.log(utils.colors.green('Random bytes: ' + hexAt(this.args[0], this.args[1].toInt32())) + ' Len: ' + this.args[1].toInt32());
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -830,3 +848,11 @@ function hex(arrayBuffer)
 
 
 hooks();
+
+// Hex dump of len bytes at ptr, or "(null)" when there is no buffer
+function hexAt(ptr, len)
+{
+    if (ptr.isNull())
+        return '(null)';
+    return hex(ptr.readByteArray(len));
+}

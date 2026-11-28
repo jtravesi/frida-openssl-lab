@@ -1,4 +1,8 @@
-// Colores en consola
+// Example 2: read a function's return value. Hooks EVP_MD_get0_name() and
+// prints the name of each hash algorithm the program looks up. Run it
+// against build/crypto_calls.
+
+// Console colours
 const utils = {
 	colors: {
 		red: function(string) {
@@ -16,7 +20,7 @@ const utils = {
 }
 
 var functionName = 'EVP_MD_get0_name';
-var address = Module.findExportByName(null, functionName);
+var address = Module.findGlobalExportByName(functionName);
 
 if(address == null)
 {
@@ -30,7 +34,7 @@ else
         Interceptor.attach(address, {
             onLeave: function(result) {
                 // const char *EVP_MD_get0_name(const EVP_MD *md)
-                console.log(utils.colors.green('Hash Type: ' + Memory.readUtf8String(result)));
+                console.log(utils.colors.green('Hash Type: ' + result.readUtf8String()));
             },
         });
     }
