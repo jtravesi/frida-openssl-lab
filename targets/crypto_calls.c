@@ -1,9 +1,9 @@
-// Target for tool.js and the examples: calls each OpenSSL function they
-// hook once, with fixed inputs, and prints what it did so the hooks'
-// output can be checked against it.
+// Target for the examples: calls a range of OpenSSL functions once, with
+// fixed inputs, and prints what it did so the hooks' output can be checked
+// against it.
 //
 // EC_KEY_generate_key() is deprecated since OpenSSL 3.0 but still
-// exported, and tool.js hooks it.
+// exported, and older code still calls it.
 #define OPENSSL_SUPPRESS_DEPRECATED
 
 #include <openssl/ec.h>
