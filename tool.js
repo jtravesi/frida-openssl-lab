@@ -57,7 +57,7 @@ function hooks() {
                     },
 
                     onLeave: function(result) {
-                        console.log(name + '(' + 'key=' + this.args[0] + ') = '  
+                        console.log(name + '(' + 'key=' + this.key + ') = '  
                                                + result);
                         
                         console.log(utils.colors.green('Key: ' + this.key.readUtf8String()));
@@ -124,8 +124,8 @@ function hooks() {
                             console.log(utils.colors.green("Decrypting..."))
                         }
                         console.log(utils.colors.green)
-                        console.log(utils.colors.green("Key: " + args[3].readUtf8String()))
-                        console.log(utils.colors.green("IV: " + args[4].readUtf8String()))
+                        console.log(utils.colors.green("Key: " + this.args[3].readUtf8String()))
+                        console.log(utils.colors.green("IV: " + this.args[4].readUtf8String()))
 
                         if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -176,8 +176,8 @@ function hooks() {
                                                + 'iv=' + this.args[4] + ') = ' 
                                                + result);
                        
-                        console.log(utils.colors.green("Key: " + args[3].readUtf8String()));
-                        console.log(utils.colors.green("IV: " + args[4].readUtf8String()));
+                        console.log(utils.colors.green("Key: " + this.args[3].readUtf8String()));
+                        console.log(utils.colors.green("IV: " + this.args[4].readUtf8String()));
 
                         if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -349,7 +349,7 @@ function hooks() {
                                                + result);
                         
                         console.log(utils.colors.green('Data to hash: ' + this.args[0].readUtf8String()) + ' Len: ' + this.args[1].toInt32());
-                        console.log(utils.colors.green('Hash Value: ' + this.args[2].readUtf8String()) + ' Len: ' + Memory.readPointer().toInt32());
+                        console.log(utils.colors.green('Hash Value: ' + this.args[2].readUtf8String()) + ' Len: ' + this.args[3].readU32());
 
                         if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -436,11 +436,12 @@ function hooks() {
                     },
 
                     onLeave: function(result) {
-                        console.log(name + '(' 
-                                               + 'md=' + this.md + ') = ' 
+                        console.log(name + '(' + 'ctx=' + this.args[0] + ', '
+                                               + 'key=' + this.args[1] + ', '
+                                               + 'keylen=' + this.args[2] + ') = '
                                                + result);
-                        
-                        console.log(utils.colors.green('Hash Type: ' + result.readUtf8String()));
+
+                        console.log(utils.colors.green('Shared secret length: ' + this.args[2].readU64()));
 
                         if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
