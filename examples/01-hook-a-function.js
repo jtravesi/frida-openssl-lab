@@ -4,15 +4,14 @@
 // Name of the function to hook
 var functionName = 'add';
 
-// Find its address from the program's debug symbols
+// Find its address from the program's debug symbols. When the symbol
+// doesn't exist, the address is a null pointer, not null.
 var address = DebugSymbol.fromName(functionName).address;
-console.log(address)
-// Name of the module the address belongs to
-var moduleName = DebugSymbol.fromAddress(address).moduleName;
 
-if (address != null) {
-    console.log("Address found: " + address)
-    console.log('[!] Hooking: ' + functionName /*+ ' @ 0x' + address.toString(16)*/);
+if (!address.isNull()) {
+    // Name of the module the address belongs to
+    var moduleName = DebugSymbol.fromAddress(address).moduleName;
+    console.log('[!] Hooking: ' + functionName + ' @ ' + address);
     try {
         Interceptor.attach(address, {
             // What to do when the function is called
