@@ -1,0 +1,15 @@
+# Python virtual environment with frida-tools
+.venv/
+
+# Build output
+build/
+
+# Python caches
+__pycache__/
+.pytest_cache/
+
+# Editors and OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
