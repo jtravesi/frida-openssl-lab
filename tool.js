@@ -1,6 +1,13 @@
 // Set to true to print a backtrace after each hooked call.
 const DEBUG_BACKTRACE = false;
 
+// libcrypto functions the hooks call to make sense of their arguments
+const libcrypto = {
+    cipherKeyLength: new NativeFunction(Module.getGlobalExportByName('EVP_CIPHER_CTX_get_key_length'), 'int', ['pointer']),
+    cipherIvLength: new NativeFunction(Module.getGlobalExportByName('EVP_CIPHER_CTX_get_iv_length'), 'int', ['pointer']),
+    pkeyTypeName: new NativeFunction(Module.getGlobalExportByName('EVP_PKEY_get0_type_name'), 'pointer', ['pointer']),
+};
+
 // Console log colors
 const utils = {
 	colors: {
@@ -60,7 +67,7 @@ function hooks() {
                         console.log(name + '(' + 'key=' + this.key + ') = '  
                                                + result);
                         
-                        console.log(utils.colors.green('Key: ' + this.key.readUtf8String()));
+                        console.log(utils.colors.green('Key: EC_KEY @ ' + this.key));
                         console.log(utils.colors.green('Success: ' + (result === 1) ? 'True' : 'False'));
                         if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -124,8 +131,8 @@ function hooks() {
                             console.log(utils.colors.green("Decrypting..."))
                         }
                         console.log(utils.colors.green)
-                        console.log(utils.colors.green("Key: " + this.args[3].readUtf8String()))
-                        console.log(utils.colors.green("IV: " + this.args[4].readUtf8String()))
+                        console.log(utils.colors.green("Key: " + hexAt(this.args[3], libcrypto.cipherKeyLength(this.args[0]))));
+                        console.log(utils.colors.green("IV: " + hexAt(this.args[4], libcrypto.cipherIvLength(this.args[0]))));
 
                         if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -176,8 +183,8 @@ function hooks() {
                                                + 'iv=' + this.args[4] + ') = ' 
                                                + result);
                        
-                        console.log(utils.colors.green("Key: " + this.args[3].readUtf8String()));
-                        console.log(utils.colors.green("IV: " + this.args[4].readUtf8String()));
+                        console.log(utils.colors.green("Key: " + hexAt(this.args[3], libcrypto.cipherKeyLength(this.args[0]))));
+                        console.log(utils.colors.green("IV: " + hexAt(this.args[4], libcrypto.cipherIvLength(this.args[0]))));
 
                         if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -348,8 +355,8 @@ function hooks() {
                                                + 'impl=' + this.args[5] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Data to hash: ' + this.args[0].readUtf8String()) + ' Len: ' + this.args[1].toInt32());
-                        console.log(utils.colors.green('Hash Value: ' + this.args[2].readUtf8String()) + ' Len: ' + this.args[3].readU32());
+                        console.log(utils.colors.green('Data to hash: ' + hexAt(this.args[0], this.args[1].toInt32())) + ' Len: ' + this.args[1].toInt32());
+                        console.log(utils.colors.green('Hash Value: ' + hexAt(this.args[2], this.args[3].readU32())) + ' Len: ' + this.args[3].readU32());
 
                         if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -441,7 +448,9 @@ function hooks() {
                                                + 'keylen=' + this.args[2] + ') = '
                                                + result);
 
-                        console.log(utils.colors.green('Shared secret length: ' + this.args[2].readU64()));
+                        // The first call often passes no buffer, only to ask for the length.
+                        const secretLength = this.args[2].readU64().toNumber();
+                        console.log(utils.colors.green('Shared secret: ' + hexAt(this.args[1], secretLength) + ' Len: ' + secretLength));
 
                         if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -495,7 +504,7 @@ function hooks() {
                                                + result);
                         
                         if(result) {
-                            console.log(utils.colors.green('Success, pkey octet: ' + this.args[2].readUtf8String()));
+                            console.log(utils.colors.green('Success, pkey octet: ' + hexAt(this.args[2], this.args[4].readU64().toNumber())));
                         }
                         else
                         {
@@ -546,7 +555,7 @@ function hooks() {
                                                + result);
                         
                         if(result) {
-                            console.log(utils.colors.green('Success, generated key: ' + this.args[1].readUtf8String()));
+                            console.log(utils.colors.green('Success, generated key: ' + libcrypto.pkeyTypeName(this.args[1].readPointer()).readUtf8String() + ' key @ ' + this.args[1].readPointer()));
                         }
                         else
                         {
@@ -600,7 +609,7 @@ function hooks() {
                                                + 'type=' + this.args[2] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Quick generated key: ' + result.readUtf8String()));
+                        console.log(utils.colors.green('Quick generated key: ' + this.args[2].readUtf8String() + ' key @ ' + result));
 
                         if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -661,10 +670,10 @@ function hooks() {
                                                + 'out=' + this.args[7] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Password: ' + this.args[0].readUtf8String()) + ' Len: ' + this.args[1]);
-                        console.log(utils.colors.green('Salt: ' + this.args[2].readUtf8String()) + ' Len: ' + this.args[3]);
+                        console.log(utils.colors.green('Password: ' + this.args[0].readUtf8String(this.args[1].toInt32() < 0 ? -1 : this.args[1].toInt32())) + ' Len: ' + this.args[1].toInt32());
+                        console.log(utils.colors.green('Salt: ' + hexAt(this.args[2], this.args[3].toInt32())) + ' Len: ' + this.args[3].toInt32());
                         console.log(utils.colors.green('Iteration count: ' + this.args[4]));
-                        console.log(utils.colors.green('Generated key: ' + this.args[7].readUtf8String()) + ' Len: ' + this.args[6]);
+                        console.log(utils.colors.green('Generated key: ' + hexAt(this.args[7], this.args[6].toInt32())) + ' Len: ' + this.args[6].toInt32());
 
                         if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -710,7 +719,7 @@ function hooks() {
                                                + 'num=' + this.args[1] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Random bytes: ' + this.args[0].readUtf8String()) + ' Len: ' + this.args[1]);
+                        console.log(utils.colors.green('Random bytes: ' + hexAt(this.args[0], this.args[1].toInt32())) + ' Len: ' + this.args[1].toInt32());
 
                         if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -761,7 +770,7 @@ function hooks() {
                                                + 'strength=' + this.args[3] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Random bytes: ' + this.args[1].readUtf8String()) + ' Len: ' + this.args[2]);
+                        console.log(utils.colors.green('Random bytes: ' + hexAt(this.args[1], this.args[2].toInt32())) + ' Len: ' + this.args[2].toInt32());
                         console.log(utils.colors.green('Security strength: ' + this.args[3]));
 
                         if (DEBUG_BACKTRACE) {
@@ -808,7 +817,7 @@ function hooks() {
                                                + 'num=' + this.args[1] + ') = ' 
                                                + result);
                         
-                        console.log(utils.colors.green('Random bytes: ' + this.args[0].readUtf8String()) + ' Len: ' + this.args[1]);
+                        console.log(utils.colors.green('Random bytes: ' + hexAt(this.args[0], this.args[1].toInt32())) + ' Len: ' + this.args[1].toInt32());
 
                         if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
@@ -834,3 +843,11 @@ function hex(arrayBuffer)
 
 
 hooks();
+
+// Hex dump of len bytes at ptr, or "(null)" when there is no buffer
+function hexAt(ptr, len)
+{
+    if (ptr.isNull())
+        return '(null)';
+    return hex(ptr.readByteArray(len));
+}
