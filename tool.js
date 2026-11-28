@@ -74,9 +74,9 @@ function hooks() {
     )();
 
 
-    // EVP_ChiperInit_ex
+    // EVP_CipherInit_ex
     (function() {
-		var name = 'EVP_ChiperInit_ex';
+        var name = 'EVP_CipherInit_ex';
         var address = Module.findGlobalExportByName(name);
 
         if (address == null)
