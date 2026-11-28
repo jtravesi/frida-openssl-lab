@@ -1,3 +1,6 @@
+// Set to true to print a backtrace after each hooked call.
+const DEBUG_BACKTRACE = false;
+
 // Console log colors
 const utils = {
 	colors: {
@@ -59,7 +62,7 @@ function hooks() {
                         
                         console.log(utils.colors.green('Key: ' + this.key.readUtf8String()));
                         console.log(utils.colors.green('Success: ' + (result === 1) ? 'True' : 'False'));
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                         
@@ -124,7 +127,7 @@ function hooks() {
                         console.log(utils.colors.green("Key: " + args[3].readUtf8String()))
                         console.log(utils.colors.green("IV: " + args[4].readUtf8String()))
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     }
@@ -176,7 +179,7 @@ function hooks() {
                         console.log(utils.colors.green("Key: " + args[3].readUtf8String()));
                         console.log(utils.colors.green("IV: " + args[4].readUtf8String()));
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     }
@@ -232,7 +235,7 @@ function hooks() {
                         console.log(utils.colors.green('Encrypted message: ' + hex(this.args[3].readByteArray(this.args[4].toInt32())) + ' Len: ' + this.args[4].toInt32()));
                         console.log(utils.colors.green('Decrypted message: ' + hex(this.args[1].readByteArray(this.args[2].readPointer().toInt32())) + 'Len: ' + this.args[2].toInt32())); 
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -288,7 +291,7 @@ function hooks() {
                         console.log(utils.colors.green('Message to encrypt: ' + hex(this.args[3].readByteArray(this.args[4].toInt32())) + ' Len: ' + this.args[4].toInt32()));
                         console.log(utils.colors.green('Encrypted message: ' + hex(this.args[1].readByteArray(this.args[2].readPointer().toInt32())))); 
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -348,7 +351,7 @@ function hooks() {
                         console.log(utils.colors.green('Data to hash: ' + this.args[0].readUtf8String()) + ' Len: ' + this.args[1].toInt32());
                         console.log(utils.colors.green('Hash Value: ' + this.args[2].readUtf8String()) + ' Len: ' + Memory.readPointer().toInt32());
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -392,7 +395,7 @@ function hooks() {
                         
                         console.log(utils.colors.green('Hash Type: ' + result.readUtf8String()));
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -439,7 +442,7 @@ function hooks() {
                         
                         console.log(utils.colors.green('Hash Type: ' + result.readUtf8String()));
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -498,7 +501,7 @@ function hooks() {
                             console.log(utils.colors.green('Unable to get pkey octet'));
                         }
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -549,7 +552,7 @@ function hooks() {
                             console.log(utils.colors.green('Unable to generate key.'));
                         }
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -598,7 +601,7 @@ function hooks() {
                         
                         console.log(utils.colors.green('Quick generated key: ' + result.readUtf8String()));
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -662,7 +665,7 @@ function hooks() {
                         console.log(utils.colors.green('Iteration count: ' + this.args[4]));
                         console.log(utils.colors.green('Generated key: ' + this.args[7].readUtf8String()) + ' Len: ' + this.args[6]);
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -708,7 +711,7 @@ function hooks() {
                         
                         console.log(utils.colors.green('Random bytes: ' + this.args[0].readUtf8String()) + ' Len: ' + this.args[1]);
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -760,7 +763,7 @@ function hooks() {
                         console.log(utils.colors.green('Random bytes: ' + this.args[1].readUtf8String()) + ' Len: ' + this.args[2]);
                         console.log(utils.colors.green('Security strength: ' + this.args[3]));
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
@@ -806,7 +809,7 @@ function hooks() {
                         
                         console.log(utils.colors.green('Random bytes: ' + this.args[0].readUtf8String()) + ' Len: ' + this.args[1]);
 
-                        if (global.debug_btrace == true) {
+                        if (DEBUG_BACKTRACE) {
                             console.log(utils.colors.red(utils.backtrace(this.context)));
                         }
                     },
