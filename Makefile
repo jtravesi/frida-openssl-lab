@@ -2,7 +2,7 @@
 CC ?= cc
 CFLAGS ?= -O2 -g -Wall -Wextra
 
-TARGETS := build/add build/crypto_calls build/legacy_app build/tls_pair build/messenger
+TARGETS := build/add build/crypto_calls build/legacy_app build/tls_pair build/messenger build/weak_keygen
 
 all: $(TARGETS)
 
@@ -21,6 +21,9 @@ build/tls_pair: targets/tls_pair.c | build
 	$(CC) $(CFLAGS) -pthread -o $@ $< -lssl -lcrypto
 
 build/messenger: targets/messenger.c | build
+	$(CC) $(CFLAGS) -o $@ $< -lcrypto
+
+build/weak_keygen: targets/weak_keygen.c | build
 	$(CC) $(CFLAGS) -o $@ $< -lcrypto
 
 build:
